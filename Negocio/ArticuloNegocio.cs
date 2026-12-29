@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -128,80 +128,39 @@ namespace Negocio
             {
                 string consulta = "SELECT A.Id, Codigo, Nombre, A.Descripcion, ImagenUrl, Precio, C.Descripcion Categoria, M.Descripcion Marca, A.IdCategoria, A.IdMarca FROM ARTICULOS A, CATEGORIAS C, MARCAS M WHERE C.Id = A.IdCategoria AND M.Id = A.IdMarca AND ";
 
-                if (campo == "Codigo")
+                // La columna y el operador salen de opciones fijas; el texto del usuario viaja como parámetro.
+                if (campo == "Precio")
                 {
+                    string operador;
                     switch (criterio)
                     {
-                        case "Comienza con":
-                            consulta += "Codigo LIKE '" + filtro + "%'";
-                            break;
-                        case "Termina con":
-                            consulta += "Codigo LIKE '%" + filtro + "'";
-                            break;
-                        case "Contiene":
-                            consulta += "Codigo LIKE '%" + filtro + "%'";
-                            break;
+                        case "Menor o igual a": operador = "<="; break;
+                        case "Mayor o igual a": operador = ">="; break;
+                        default: operador = "="; break;
                     }
-                }
-                else if (campo == "Nombre")
-                {
-                    switch (criterio)
-                    {
-                        case "Comienza con":
-                            consulta += "Nombre LIKE '" + filtro + "%'";
-                            break;
-                        case "Termina con":
-                            consulta += "Nombre LIKE '%" + filtro + "'";
-                            break;
-                        case "Contiene":
-                            consulta += "Nombre LIKE '%" + filtro + "%'";
-                            break;
-                    }
-                }
-                else if (campo == "Marca")
-                {
-                    switch (criterio)
-                    {
-                        case "Comienza con":
-                            consulta += "M.Descripcion LIKE '" + filtro + "%'";
-                            break;
-                        case "Termina con":
-                            consulta += "M.Descripcion LIKE '%" + filtro + "'";
-                            break;
-                        case "Contiene":
-                            consulta += "M.Descripcion LIKE '%" + filtro + "%'";
-                            break;
-                    }
-                }
-                else if (campo == "Precio")
-                {
-                    switch (criterio)
-                    {
-                        case "Menor o igual a":
-                            consulta += "Precio <= " + filtro;
-                            break;
-                        case "Mayor o igual a":
-                            consulta += "Precio >= " + filtro;
-                            break;
-                        case "Igual a":
-                            consulta += "Precio = " + filtro;
-                            break;
-                    }
+                    consulta += "Precio " + operador + " @filtro";
+                    datos.setearParametro("@filtro", decimal.Parse(filtro));
                 }
                 else
                 {
+                    string columna;
+                    switch (campo)
+                    {
+                        case "Codigo": columna = "Codigo"; break;
+                        case "Nombre": columna = "Nombre"; break;
+                        case "Marca": columna = "M.Descripcion"; break;
+                        default: columna = "A.Descripcion"; break;
+                    }
+
+                    string patron;
                     switch (criterio)
                     {
-                        case "Comienza con":
-                            consulta += "Descripcion LIKE '" + filtro + "%'";
-                            break;
-                        case "Termina con":
-                            consulta += "Descripcion LIKE '%" + filtro + "'";
-                            break;
-                        case "Contiene":
-                            consulta += "Descripcion LIKE '%" + filtro + "%'";
-                            break;
+                        case "Comienza con": patron = filtro + "%"; break;
+                        case "Termina con": patron = "%" + filtro; break;
+                        default: patron = "%" + filtro + "%"; break;
                     }
+                    consulta += columna + " LIKE @filtro";
+                    datos.setearParametro("@filtro", patron);
                 }
 
                 datos.setearconsulta(consulta);
@@ -211,21 +170,20 @@ namespace Negocio
                 {
                     Articulo aux = new Articulo();
                     aux.Id = (int)datos.Lector["Id"];
-                    aux.Codigo = (string)datos.Lector["Codigo"];
-                    aux.Nombre = (string)datos.Lector["Nombre"];
-                    aux.Descripcion = (string)datos.Lector["Descripcion"];
-                    if (!(datos.Lector["ImagenUrl"] is DBNull))
-                        aux.ImagenUrl = (string)datos.Lector["ImagenUrl"];
+                    aux.Codigo = datos.Lector["Codigo"] as string ?? string.Empty;
+                    aux.Nombre = datos.Lector["Nombre"] as string ?? string.Empty;
+                    aux.Descripcion = datos.Lector["Descripcion"] as string ?? string.Empty;
+                    aux.ImagenUrl = datos.Lector["ImagenUrl"] as string ?? string.Empty;
                     aux.Precio = datos.Lector["Precio"] != DBNull.Value ? (decimal)datos.Lector["Precio"] : 0;
                     aux.Categoria = new Categoria
                     {
                         Id = (int)datos.Lector["IdCategoria"],
-                        Descripcion = (string)datos.Lector["Categoria"]
+                        Descripcion = datos.Lector["Categoria"] as string ?? string.Empty
                     };
                     aux.Marca = new Marca
                     {
                         Id = (int)datos.Lector["IdMarca"],
-                        Descripcion = (string)datos.Lector["Marca"]
+                        Descripcion = datos.Lector["Marca"] as string ?? string.Empty
                     };
 
                     Lista.Add(aux);
@@ -233,12 +191,12 @@ namespace Negocio
 
                 return Lista;
             }
-            catch (Exception ex)
+            finally
             {
-                throw ex;
+                datos.cerrarConexion();
             }
         }
-       
+
         public void eliminar(int id)
         {
             try
