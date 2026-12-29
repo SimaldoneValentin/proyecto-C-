@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -134,23 +134,21 @@ namespace Presentacion
         private void txtFiltro_TextChanged(object sender, EventArgs e)
         {
             List<Articulo> listaFiltrada;
-            string filtro = txtFiltro.Text;
+            string filtro = txtFiltro.Text.ToUpper();
 
             if (filtro != "")
             {
-                listaFiltrada = listaArticulo.FindAll(x => x.Nombre.ToUpper().Contains(filtro.ToUpper()));
-                listaFiltrada = listaArticulo.FindAll(x => x.Categoria.Descripcion.ToUpper().Contains(filtro.ToUpper()));
-                listaFiltrada = listaArticulo.FindAll(x => x.Codigo.ToUpper().Contains(filtro.ToUpper()));
-                listaFiltrada = listaArticulo.FindAll(x => x.Marca.Descripcion.ToUpper().Contains(filtro.ToUpper()));
-                listaFiltrada = listaArticulo.FindAll(x => x.Descripcion.ToUpper().Contains(filtro.ToUpper()));
-                
-
+                listaFiltrada = listaArticulo.FindAll(x =>
+                    x.Nombre.ToUpper().Contains(filtro) ||
+                    x.Categoria.Descripcion.ToUpper().Contains(filtro) ||
+                    x.Codigo.ToUpper().Contains(filtro) ||
+                    x.Marca.Descripcion.ToUpper().Contains(filtro) ||
+                    x.Descripcion.ToUpper().Contains(filtro));
             }
             else
             {
                 listaFiltrada = listaArticulo;
             }
-
 
             dgvCatalogo.DataSource = null;
             dgvCatalogo.DataSource = listaFiltrada;
