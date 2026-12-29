@@ -11,6 +11,6 @@ Aplicación de escritorio en C# (Windows Forms) para administrar un catálogo de
 ## Cómo ejecutarlo
 
 1. Tener instalados Visual Studio y SQL Server Express.
-2. Crear la base `CATALOGO_DB` en la instancia `.\SQLEXPRESS`, con las tablas `ARTICULOS`, `CATEGORIAS` y `MARCAS`.
+2. En SQL Server Management Studio, abrir `CATALOGO_DB.sql` y ejecutarlo en `.\SQLEXPRESS` para crear la base con datos de ejemplo.
 3. Revisar la carpeta de imágenes (`images-folder`) en `Presentacion/App.config`.
 4. Abrir `TPFinalNivel2_Simaldone.sln` y ejecutar el proyecto `Presentacion`.
